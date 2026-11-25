@@ -1,0 +1,52 @@
+CYBERDEFENDER - primera versión jugable
+=======================================
+
+CÓMO INSTALARLO
+1. Cierra Godot.
+2. Descomprime este .zip y copia TODOS los archivos dentro de tu carpeta del proyecto
+   (la que tiene project.godot), aceptando reemplazar los existentes:
+   control.tscn, escritorio.tscn, opciones_menu.gd, project.godot.
+3. Abre el proyecto en Godot. La primera vez tarda un momento: crea los archivos .uid.
+4. Pulsa F5. Debe arrancar el menú.
+
+SI ALGO FALLA
+Abre la pestaña "Salida" (abajo) y copia el primer error en rojo, con el nombre del archivo y la línea.
+
+ARCHIVOS NUEVOS (qué hace cada uno)
+estado.gd          Autoload "Estado": turno, créditos, XP, misiones, mejoras, guardado (user://).
+contenido.gd       Los 12 correos de los 3 turnos, con pistas y explicaciones.
+encargos.gd        Generador de encargos extra con variantes (nombres, días, archivos).
+ventana_base.gd    Ventana estilo Vista: se arrastra, enfoca, minimiza y cierra.
+ventana_correo.gd  Bandeja: examinar, verificar con compañero, decidir, premio y explicación.
+ventana_turno.gd   Cerrar turno, avanzar, registro de decisiones, guardar y salir.
+ventana_tienda.gd  Mejoras de investigación y fondos coleccionables.
+ventana_opciones.gd  Accesibilidad: sustos, volumen y modo sin temporizador.
+incidente.gd       Sobresalto + minijuego + explicación; si fallas, se reinicia con más ayuda.
+rec_adjunto.gd     Minijuego de cuarentena (hora, origen, actividad y firma).
+rec_contrasena.gd  Minijuego de contención en orden lógico.
+cara_pixel.gd      Cara pixelada original dibujada por código.
+escritorio.gd/.tscn  El escritorio: iconos, ventanas y barra de tareas.
+opciones_menu.gd   Menú: Continuar solo con guardado válido; Nueva partida pide confirmación.
+
+PRUEBA RÁPIDA (10 minutos)
+1. Menú -> Nueva partida. Debe verse "TURNO 1 08:00" y luego el escritorio azul.
+2. Icono Correo -> elige "Factura de octubre". Pulsa 🔍 Adjunto y 🔍 Remitente: salen pistas.
+3. Pulsa "Verificar con compañero", luego "Reportar": debe decir Correcto y dar créditos.
+4. Abre otro correo malicioso y pulsa su adjunto: debe saltar el incidente.
+   Elige un archivo equivocado: se reinicia con una ayuda más. Elige el correcto: explicación y premio a la mitad.
+5. Resuelve los 4 correos del turno -> icono Turno -> "Cerrar turno" -> "Comenzar siguiente turno".
+6. Tienda: compra "Vista previa de enlaces" (80 créditos). Los enlaces ya muestran su destino real.
+7. Inicio -> Guardar y volver al menú. Continuar debe estar habilitado y retomar donde quedaste.
+8. Opciones: desactiva sobresaltos y repite un incidente: sale solo el mensaje, sin cara ni destellos.
+
+DECISIONES QUE TOMÉ (cámbialas si no te gustan)
+- El botón "Cargar partida" ahora es "Cargar respaldo": restaura la copia guardado.bak.
+- Se corrigió el título del menú: decía CYVERDEFENDER.
+- Fallar un incidente nunca borra la partida: reinicia el minijuego con más ayuda.
+- Repetir el mismo encargo extra paga menos (mínimo 25%). Máximo 2 extras por turno.
+- Los precios y premios son provisionales: ajústalos con tus pruebas.
+- Los símbolos (✉ ⏱ 🛒 ⚙ 🔍 📎 ✔) dependen de la fuente del sistema; si ves cuadros, cámbialos por texto.
+
+NO IMPLEMENTADO TODAVÍA (según tu documento, ampliaciones posteriores)
+Navegador ficticio, explorador de archivos, antivirus, minijuego de "programa sospechoso" y de
+"archivos bloqueados", piezas y reputación, múltiples perfiles, sonidos, evaluación de 20 ítems.
