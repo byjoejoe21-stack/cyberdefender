@@ -24,6 +24,13 @@ func _ready() -> void:
 	_confirmar.confirmed.connect(_empezar_nueva)
 	add_child(_confirmar)
 
+	# Fondo animado detrás del menú (se añade en diferido porque el padre aún se está armando).
+	var raiz := get_parent().get_parent()
+	var animado := FondoMenu.new()
+	raiz.add_child.call_deferred(animado)
+	raiz.move_child.call_deferred(animado, 1)
+	Audio.musica("menu")
+
 	_actualizar_botones()
 
 
@@ -51,6 +58,7 @@ func _nueva_partida() -> void:
 
 
 func _empezar_nueva() -> void:
+	Audio.sfx("clic")
 	Estado.nueva_partida()
 	get_tree().change_scene_to_file(ESCENA_ESCRITORIO)
 
@@ -72,10 +80,10 @@ func _cargar_respaldo() -> void:
 func _abrir_opciones() -> void:
 	if _ventana_opciones == null:
 		_ventana_opciones = VentanaOpciones.new()
-		_ventana_opciones.configurar("Opciones", Vector2(480, 290))
+		_ventana_opciones.configurar("Opciones", Vector2(480, 350), Iconos.cargar("opciones"))
 		get_tree().current_scene.add_child(_ventana_opciones)
 		var pantalla := get_viewport().get_visible_rect().size
-		_ventana_opciones.position = (pantalla - Vector2(480, 290)) / 2.0
+		_ventana_opciones.position = (pantalla - Vector2(480, 350)) / 2.0
 	_ventana_opciones.abrir()
 
 

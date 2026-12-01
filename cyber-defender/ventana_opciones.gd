@@ -7,6 +7,8 @@ var _chk_sustos: CheckBox
 var _chk_sin_tiempo: CheckBox
 var _barra_volumen: HSlider
 var _lbl_volumen: Label
+var _barra_musica: HSlider
+var _lbl_musica: Label
 
 
 func _construir_contenido() -> void:
@@ -34,6 +36,15 @@ func _construir_contenido() -> void:
 	_barra_volumen.value_changed.connect(_cambiar_volumen)
 	contenido.add_child(_barra_volumen)
 
+	_lbl_musica = Label.new()
+	contenido.add_child(_lbl_musica)
+	_barra_musica = HSlider.new()
+	_barra_musica.min_value = 0.0
+	_barra_musica.max_value = 1.0
+	_barra_musica.step = 0.05
+	_barra_musica.value_changed.connect(_cambiar_musica)
+	contenido.add_child(_barra_musica)
+
 	var nota := Label.new()
 	nota.text = "La información importante siempre se muestra también como texto en pantalla."
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -45,7 +56,16 @@ func al_abrir() -> void:
 	_chk_sustos.set_pressed_no_signal(Estado.sustos_activos)
 	_chk_sin_tiempo.set_pressed_no_signal(Estado.sin_temporizador)
 	_barra_volumen.set_value_no_signal(Estado.volumen)
-	_lbl_volumen.text = "Volumen: %d %%" % int(Estado.volumen * 100)
+	_lbl_volumen.text = "Volumen general: %d %%" % int(Estado.volumen * 100)
+	_barra_musica.set_value_no_signal(Estado.volumen_musica)
+	_lbl_musica.text = "Volumen de la música: %d %%" % int(Estado.volumen_musica * 100)
+
+
+func _cambiar_musica(v: float) -> void:
+	Estado.volumen_musica = v
+	_lbl_musica.text = "Volumen de la música: %d %%" % int(v * 100)
+	Audio.actualizar_volumen()
+	Estado.guardar_ajustes()
 
 
 func _cambiar_sustos(v: bool) -> void:
@@ -60,6 +80,6 @@ func _cambiar_sin_tiempo(v: bool) -> void:
 
 func _cambiar_volumen(v: float) -> void:
 	Estado.volumen = v
-	_lbl_volumen.text = "Volumen: %d %%" % int(v * 100)
+	_lbl_volumen.text = "Volumen general: %d %%" % int(v * 100)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.0001)))
 	Estado.guardar_ajustes()

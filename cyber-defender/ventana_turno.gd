@@ -9,6 +9,8 @@ var _lbl_intro: Label
 var _lbl_estado: Label
 var _btn_cerrar: Button
 var _btn_siguiente: Button
+var _btn_infinito: Button
+var _btn_salir_inf: Button
 var _btn_salir: Button
 var _registro: Label
 
@@ -39,6 +41,15 @@ func _construir_contenido() -> void:
 	_btn_siguiente.text = "Comenzar siguiente turno"
 	_btn_siguiente.pressed.connect(_siguiente)
 	fila.add_child(_btn_siguiente)
+
+	_btn_infinito = Button.new()
+	_btn_infinito.pressed.connect(_iniciar_guardia)
+	fila.add_child(_btn_infinito)
+
+	_btn_salir_inf = Button.new()
+	_btn_salir_inf.text = "Volver a la historia"
+	_btn_salir_inf.pressed.connect(_salir_guardia)
+	fila.add_child(_btn_salir_inf)
 
 	_btn_salir = Button.new()
 	_btn_salir.text = "Guardar y salir"
@@ -74,12 +85,29 @@ func _pendientes() -> int:
 
 func refrescar() -> void:
 	var info: Dictionary = Contenido.TURNOS[Estado.turno]
-	_lbl_titulo.text = str(info["titulo"])
-	_lbl_intro.text = str(info["intro"])
+	_lbl_titulo.text = "%s   ·   %s" % [info["titulo"], Estado.hora_texto()]
+	_lbl_intro.text = "%s\nRango: %s (nivel %d)" % [info["intro"], Estado.rango(), Estado.nivel()]
 
 	var total := Contenido.casos_del_turno(Estado.turno).size()
 	var faltan := _pendientes()
 	var ultimo: bool = Estado.turno >= Estado.TURNO_MAXIMO
+
+	# Modo Guardia nocturna (infinito).
+	var en_guardia: bool = Estado.modo == "infinito"
+	_btn_salir_inf.visible = en_guardia
+	var puede_guardia: bool = ultimo and Estado.turno_cerrado
+	_btn_infinito.visible = puede_guardia and (not en_guardia or Estado.vidas <= 0)
+	_btn_infinito.text = "Reintentar Guardia nocturna" if en_guardia else "Empezar Guardia nocturna"
+	if en_guardia:
+		_btn_cerrar.visible = false
+		_btn_siguiente.visible = false
+		if Estado.vidas > 0:
+			_lbl_estado.text = "GUARDIA NOCTURNA: resuelve correos sin parar. Cada error cuesta una vida.\nPuntos: %d   ·   Vidas: %d   ·   Récord: %d" % [Estado.puntos_infinito, Estado.vidas, Estado.record_infinito]
+		else:
+			_lbl_estado.text = "FIN DE LA GUARDIA. Puntuación: %d   ·   Récord: %d\n¿Puedes superarlo?" % [Estado.puntos_infinito, Estado.record_infinito]
+		_registro.text = _texto_registro()
+		return
+	_btn_cerrar.visible = true
 
 	if Estado.turno_cerrado:
 		if ultimo:
@@ -116,11 +144,22 @@ func _nombre_caso(id: String) -> String:
 
 func _cerrar_turno() -> void:
 	Estado.cerrar_turno()
+	Audio.sfx("logro", -4.0)
 	refrescar()
 
 
 func _siguiente() -> void:
 	Estado.avanzar_turno()
+	refrescar()
+
+
+func _iniciar_guardia() -> void:
+	Estado.iniciar_infinito()
+	refrescar()
+
+
+func _salir_guardia() -> void:
+	Estado.salir_infinito()
 	refrescar()
 
 

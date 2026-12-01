@@ -10,6 +10,7 @@ signal enfocada(ventana)
 
 var titulo := "Ventana"
 var tamano := Vector2(520, 340)
+var icono: Texture2D = null   # icono opcional de la barra de título
 var abierta := false          # true mientras esté abierta o minimizada
 var contenido: VBoxContainer  # aquí van los controles propios de cada ventana
 
@@ -19,9 +20,10 @@ var _arrastrando := false
 var _desplazamiento := Vector2.ZERO
 
 
-func configurar(t: String, tam: Vector2) -> void:
+func configurar(t: String, tam: Vector2, ico: Texture2D = null) -> void:
 	titulo = t
 	tamano = tam
+	icono = ico
 
 
 func _ready() -> void:
@@ -49,15 +51,36 @@ func _ready() -> void:
 
 	# Barra de título con nombre y botones.
 	_barra = PanelContainer.new()
-	var estilo_barra := StyleBoxFlat.new()
-	estilo_barra.bg_color = Color(0.16, 0.42, 0.62, 0.0)
-	estilo_barra.content_margin_left = 6
-	estilo_barra.content_margin_right = 2
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.62, 0.84, 0.98, 0.97))
+	grad.set_color(1, Color(0.28, 0.58, 0.84, 0.97))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill_from = Vector2(0, 0)
+	tex.fill_to = Vector2(0, 1)
+	tex.width = 8
+	tex.height = 32
+	var estilo_barra := StyleBoxTexture.new()
+	estilo_barra.texture = tex
+	estilo_barra.content_margin_left = 8
+	estilo_barra.content_margin_right = 3
+	estilo_barra.content_margin_top = 2
+	estilo_barra.content_margin_bottom = 2
 	_barra.add_theme_stylebox_override("panel", estilo_barra)
 	columna.add_child(_barra)
 
 	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override("separation", 6)
 	_barra.add_child(fila)
+
+	if icono != null:
+		var ico := TextureRect.new()
+		ico.texture = icono
+		ico.custom_minimum_size = Vector2(22, 22)
+		ico.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ico.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ico.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fila.add_child(ico)
 
 	_etiqueta = Label.new()
 	_etiqueta.text = titulo
@@ -126,11 +149,20 @@ func abrir() -> void:
 	visible = true
 	al_abrir()
 	enfocar()
+	Audio.sfx("abrir", -6.0)
+	# Pequeña animación de aparición.
+	pivot_offset = size / 2.0
+	scale = Vector2(0.93, 0.93)
+	modulate.a = 0.0
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(self, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "modulate:a", 1.0, 0.14)
 
 
 func cerrar() -> void:
 	abierta = false
 	visible = false
+	Audio.sfx("cerrar", -6.0)
 	cerrada.emit(self)
 
 
@@ -141,6 +173,8 @@ func minimizar() -> void:
 
 func restaurar() -> void:
 	visible = true
+	modulate.a = 1.0
+	scale = Vector2.ONE
 	enfocar()
 
 

@@ -1,52 +1,52 @@
-CYBERDEFENDER - primera versión jugable
-=======================================
+CYBERDEFENDER - versión 2 (más llamativa y enganchadora)
+=========================================================
 
 CÓMO INSTALARLO
 1. Cierra Godot.
-2. Descomprime este .zip y copia TODOS los archivos dentro de tu carpeta del proyecto
-   (la que tiene project.godot), aceptando reemplazar los existentes:
-   control.tscn, escritorio.tscn, opciones_menu.gd, project.godot.
-3. Abre el proyecto en Godot. La primera vez tarda un momento: crea los archivos .uid.
-4. Pulsa F5. Debe arrancar el menú.
+2. Descomprime el .zip y copia TODO dentro de la carpeta de tu proyecto (donde está project.godot),
+   incluidas las carpetas audio/ e iconos/. Acepta reemplazar los archivos existentes.
+3. Abre el proyecto. La primera vez Godot importa los sonidos y los SVG (tarda unos segundos).
+4. Pulsa F5.
 
-SI ALGO FALLA
-Abre la pestaña "Salida" (abajo) y copia el primer error en rojo, con el nombre del archivo y la línea.
+IMPORTANTE: si ya tenías una partida de la versión 1, se carga sin problema (el guardado es compatible).
+Si algo falla, copia el primer error en rojo de la pestaña Salida, con archivo y línea.
 
-ARCHIVOS NUEVOS (qué hace cada uno)
-estado.gd          Autoload "Estado": turno, créditos, XP, misiones, mejoras, guardado (user://).
-contenido.gd       Los 12 correos de los 3 turnos, con pistas y explicaciones.
-encargos.gd        Generador de encargos extra con variantes (nombres, días, archivos).
-ventana_base.gd    Ventana estilo Vista: se arrastra, enfoca, minimiza y cierra.
-ventana_correo.gd  Bandeja: examinar, verificar con compañero, decidir, premio y explicación.
-ventana_turno.gd   Cerrar turno, avanzar, registro de decisiones, guardar y salir.
-ventana_tienda.gd  Mejoras de investigación y fondos coleccionables.
-ventana_opciones.gd  Accesibilidad: sustos, volumen y modo sin temporizador.
-incidente.gd       Sobresalto + minijuego + explicación; si fallas, se reinicia con más ayuda.
-rec_adjunto.gd     Minijuego de cuarentena (hora, origen, actividad y firma).
-rec_contrasena.gd  Minijuego de contención en orden lógico.
-cara_pixel.gd      Cara pixelada original dibujada por código.
-escritorio.gd/.tscn  El escritorio: iconos, ventanas y barra de tareas.
-opciones_menu.gd   Menú: Continuar solo con guardado válido; Nueva partida pide confirmación.
+QUÉ HAY DE NUEVO
+- GLITCH, el atacante: un medidor en la barra de tareas sube con tus errores (+12), con abrir algo
+  peligroso (+20), con caer en popups trampa (+10) y con el tiempo (despacio). Baja con cada acierto (-6).
+  Con poco acceso todo está tranquilo; con mucho aparecen interferencias, su cara se asoma y la música
+  cambia a una pista tensa. Si llega a 100 % toma el control: incidente especial que debes contener.
+- RACHA: aciertos seguidos multiplican tus créditos y XP (hasta x2). Un error la rompe.
+- LOGROS: 14, con avisos emergentes y premio en créditos (icono Logros).
+- CHAT: compañeros y Glitch te escriben solos según tu progreso y cuenta una historia (icono Mensajes).
+- POPUPS TRAMPA: ventanas falsas aparecen al azar. El botón grande es el cebo; la ✕ pequeña es lo seguro.
+  Algunos avisos son legítimos (Soporte TI), así que no todo se cierra.
+- GUARDIA NOCTURNA (modo infinito): al cerrar el turno 3, correos sin fin, 3 vidas, puntos con racha
+  y récord guardado. Los casos se vuelven más sutiles (dominios casi iguales, enlaces legítimos, códigos).
+- 4 casos nuevos de encargos, hora del turno que avanza (08:00...), rangos (Novato a Leyenda).
+- Música original en tres estados (menú, oficina, tensión) y 12 efectos de sonido.
+- Menú animado con lluvia de código, escudo y Glitch asomándose.
+- Ventanas con barra de título degradada, iconos y animación al abrir.
+- Opciones: volumen general y de música por separado.
 
-PRUEBA RÁPIDA (10 minutos)
-1. Menú -> Nueva partida. Debe verse "TURNO 1 08:00" y luego el escritorio azul.
-2. Icono Correo -> elige "Factura de octubre". Pulsa 🔍 Adjunto y 🔍 Remitente: salen pistas.
-3. Pulsa "Verificar con compañero", luego "Reportar": debe decir Correcto y dar créditos.
-4. Abre otro correo malicioso y pulsa su adjunto: debe saltar el incidente.
-   Elige un archivo equivocado: se reinicia con una ayuda más. Elige el correcto: explicación y premio a la mitad.
-5. Resuelve los 4 correos del turno -> icono Turno -> "Cerrar turno" -> "Comenzar siguiente turno".
-6. Tienda: compra "Vista previa de enlaces" (80 créditos). Los enlaces ya muestran su destino real.
-7. Inicio -> Guardar y volver al menú. Continuar debe estar habilitado y retomar donde quedaste.
-8. Opciones: desactiva sobresaltos y repite un incidente: sale solo el mensaje, sin cara ni destellos.
+PRUEBA RÁPIDA
+1. Menú: debe sonar música y verse la lluvia de código. Nueva partida.
+2. Resuelve correos con aciertos seguidos y mira la racha (🔥) y el medidor de Glitch bajar.
+3. Equivócate a propósito varias veces: el medidor sube, la música cambia a tensa y aparecen interferencias.
+4. Espera un popup (40 a 85 s): ciérralo con la ✕ y recibes créditos; si pulsas el botón grande, pierdes la racha.
+5. Cierra los 3 turnos y empieza la Guardia nocturna desde la ventana Turno.
+6. Opciones: desactiva sobresaltos y sin temporizador para comprobar la versión suave.
 
-DECISIONES QUE TOMÉ (cámbialas si no te gustan)
-- El botón "Cargar partida" ahora es "Cargar respaldo": restaura la copia guardado.bak.
-- Se corrigió el título del menú: decía CYVERDEFENDER.
-- Fallar un incidente nunca borra la partida: reinicia el minijuego con más ayuda.
-- Repetir el mismo encargo extra paga menos (mínimo 25%). Máximo 2 extras por turno.
-- Los precios y premios son provisionales: ajústalos con tus pruebas.
-- Los símbolos (✉ ⏱ 🛒 ⚙ 🔍 📎 ✔) dependen de la fuente del sistema; si ves cuadros, cámbialos por texto.
+ACCESIBILIDAD (se mantiene)
+Sobresaltos desactivables (queda un efecto muy suave y la información siempre en texto),
+incidentes sin temporizador (sin deriva de Glitch ni cuenta atrás), volumen independiente.
 
-NO IMPLEMENTADO TODAVÍA (según tu documento, ampliaciones posteriores)
-Navegador ficticio, explorador de archivos, antivirus, minijuego de "programa sospechoso" y de
-"archivos bloqueados", piezas y reputación, múltiples perfiles, sonidos, evaluación de 20 ítems.
+PUEDES AJUSTAR FÁCILMENTE
+- Cuánto sube/baja Glitch: estado.gd (funciones registrar_resultado y sumar_glitch).
+- Mensajes del chat: historia.gd. Logros: logros.gd. Casos: contenido.gd y encargos.gd.
+- Cada cuánto salen popups: escritorio.gd (_programar_popup).
+- Para cambiar la música, reemplaza los .wav de la carpeta audio/ con el mismo nombre.
+
+SIN PROBAR EN GODOT
+Este código se revisó con un analizador propio (nombres duplicados, miembros inexistentes, rutas,
+tipos), pero no se ejecutó en Godot. Si ves un error, mándamelo y lo corrijo.

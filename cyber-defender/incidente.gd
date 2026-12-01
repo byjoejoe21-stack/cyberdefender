@@ -3,7 +3,7 @@ extends Control
 ## Pantalla de incidente: sobresalto + minijuego de recuperación + explicación.
 ## Fallar reinicia el minijuego con más ayuda; nunca borra la partida.
 
-signal terminado(caso_id: String)
+signal terminado(caso_id: String, sin_fallos: bool)
 
 const TIEMPO_LIMITE := 75.0
 
@@ -116,7 +116,9 @@ func _process(delta: float) -> void:
 func _secuencia_susto() -> void:
 	Estado.incidente_pendiente = str(_caso["id"])
 	_capa_susto.visible = true
+	Audio.musica("tension")
 	if Estado.sustos_activos:
+		Audio.sfx("susto")
 		# Interferencias: destellos, cursor falso y ventanas de error.
 		_cara.visible = true
 		_cara.deformacion = 0.9
@@ -133,6 +135,7 @@ func _secuencia_susto() -> void:
 		_fondo.color = Color(0.02, 0.0, 0.05, 0.9)
 	else:
 		# Versión suave: sin cara, sin destellos, solo el mensaje.
+		Audio.sfx("alerta")
 		_cara.visible = false
 		_lbl_susto.text = "Acceso comprometido\nSe activó un incidente de seguridad."
 		_lbl_susto.add_theme_font_size_override("font_size", 28)
@@ -201,6 +204,7 @@ func _fallar(motivo: String) -> void:
 	# Fallar no borra nada: se reinicia el minijuego con una ayuda más.
 	_con_tiempo = false
 	_ayuda += 1
+	Audio.sfx("error")
 	_empezar_recuperacion()
 	_lbl_aviso.text = "No salió bien: %s\nHe reiniciado el incidente con más ayuda (nivel %d)." % [motivo, _ayuda]
 
@@ -216,7 +220,11 @@ func _ganar() -> void:
 	var expl := Label.new()
 	expl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	expl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	expl.text = "%s\n\nComo abriste el adjunto o enlace antes de verificar, la recompensa de este caso se reduce a la mitad. Conservas tus créditos, tu experiencia y tus mejoras." % str(_caso["explicacion"])
+	Audio.sfx("acierto")
+	if bool(_caso.get("glitch", false)):
+		expl.text = "%s\n\nContuviste a Glitch. Su acceso baja, pero volverá a crecer si cometes errores. Conservas todos tus créditos, tu experiencia y tus mejoras." % str(_caso["explicacion"])
+	else:
+		expl.text = "%s\n\nComo abriste el adjunto o enlace antes de verificar, la recompensa de este caso se reduce a la mitad. Conservas tus créditos, tu experiencia y tus mejoras." % str(_caso["explicacion"])
 	_zona_juego.add_child(expl)
 
 	var b := Button.new()
@@ -227,5 +235,5 @@ func _ganar() -> void:
 
 func _terminar() -> void:
 	Estado.incidente_pendiente = ""
-	terminado.emit(str(_caso["id"]))
+	terminado.emit(str(_caso["id"]), _ayuda == 0)
 	queue_free()

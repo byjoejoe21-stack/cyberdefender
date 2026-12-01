@@ -20,7 +20,9 @@ var _examinadas := {}          # id -> {zona: true}
 var _ultima_zona := ""
 var _verificado := {}          # id -> true
 var _premios := {}             # id -> texto del premio (solo para mostrar)
+var _detective_dado := {}      # id -> true (el logro Detective se cuenta una vez por caso)
 var _turno_visto := 0
+var _modo_visto := ""
 
 var _lista: ItemList
 var _lbl_progreso: Label
@@ -152,20 +154,45 @@ func _nueva_etiqueta() -> Label:
 
 
 func al_abrir() -> void:
-	if _turno_visto != Estado.turno:
-		# Turno nuevo: se descartan encargos extra y selección anterior.
+	if _turno_visto != Estado.turno or _modo_visto != Estado.modo:
+		# Turno o modo nuevo: se descartan encargos extra y selección anterior.
 		_turno_visto = Estado.turno
+		_modo_visto = Estado.modo
 		_extras.clear()
 		_actual = {}
+	if Estado.modo == "infinito":
+		_asegurar_caso_pendiente()
 	_refrescar_lista()
 
 
 # ---------------- Lista ----------------
 func _casos() -> Array:
+	if Estado.modo == "infinito":
+		return _extras.duplicate()
 	var todos: Array = Contenido.casos_del_turno(Estado.turno)
 	for e in _extras:
 		todos.append(e)
 	return todos
+
+
+func _dificultad() -> int:
+	if Estado.modo == "infinito":
+		return 1
+	return 1 if Estado.turno >= 2 else 0
+
+
+func _asegurar_caso_pendiente(seleccionar: bool = true) -> void:
+	## En la Guardia siempre hay un correo esperando mientras queden vidas.
+	if Estado.vidas <= 0:
+		return
+	for e in _extras:
+		if e.get("resuelto", "") == "":
+			return
+	var nuevo: Dictionary = Encargos.generar(Estado.turno, _dificultad())
+	_extras.append(nuevo)
+	if seleccionar:
+		_actual = nuevo
+	Audio.sfx("mensaje", -6.0)
 
 
 func _estado_de(c: Dictionary) -> String:
@@ -192,10 +219,16 @@ func _refrescar_lista() -> void:
 		elif elegido == -1 and est == "" and _actual.is_empty():
 			elegido = i
 	var principales := Contenido.casos_del_turno(Estado.turno).size()
-	_lbl_progreso.text = "%s   |   Resueltos: %d/%d" % [
-		Contenido.TURNOS[Estado.turno]["titulo"], hechos, casos.size()]
-	_btn_extra.disabled = _quedan_encargos() == false or _principales_pendientes(principales)
-	_btn_extra.text = "Pedir encargo extra (%d/%d)" % [Estado.encargos_turno, MAX_ENCARGOS_POR_TURNO]
+	if Estado.modo == "infinito":
+		_lbl_progreso.text = "GUARDIA NOCTURNA   |   Puntos: %d   |   Vidas: %s   |   Récord: %d" % [
+			Estado.puntos_infinito, "♥".repeat(Estado.vidas) if Estado.vidas > 0 else "—", Estado.record_infinito]
+		_btn_extra.visible = false
+	else:
+		_lbl_progreso.text = "%s   |   Resueltos: %d/%d   |   Racha: %d (×%.2f)" % [
+			Contenido.TURNOS[Estado.turno]["titulo"], hechos, casos.size(), Estado.racha, Estado.mult_racha()]
+		_btn_extra.visible = true
+		_btn_extra.disabled = _quedan_encargos() == false or _principales_pendientes(principales)
+		_btn_extra.text = "Pedir encargo extra (%d/%d)" % [Estado.encargos_turno, MAX_ENCARGOS_POR_TURNO]
 	if elegido == -1 and casos.size() > 0:
 		elegido = 0
 	if elegido >= 0:
@@ -286,6 +319,12 @@ func _examinar(zona: String) -> void:
 		_examinadas[id] = {}
 	_examinadas[id][zona] = true
 	_ultima_zona = zona
+	Audio.sfx("clic", -4.0)
+	# Logro Detective: examinar 3 zonas distintas del mismo correo.
+	if _examinadas[id].size() >= 3 and not _detective_dado.has(id):
+		_detective_dado[id] = true
+		Estado.stat_sumar("detective")
+		Estado.evaluar_logros()
 	_actualizar_pistas()
 
 
@@ -346,12 +385,14 @@ func _cerrar_caso(c: Dictionary, final: String, decision: String, factor: float)
 	if c.has("plantilla"):
 		cred = Estado.premio_con_repeticion(str(c["plantilla"]), cred)
 		Estado.contar_repeticion(str(c["plantilla"]))
+	# El multiplicador usa la racha que llevabas ANTES de esta decisión.
+	var mult := Estado.mult_racha() if final == "ok" else 1.0
 	if final == "fallo":
 		cred = 0
 		xp = 5
 	else:
-		cred = int(round(cred * factor))
-		xp = int(round(xp * factor))
+		cred = int(round(cred * factor * mult))
+		xp = int(round(xp * factor * mult))
 
 	if c.has("plantilla"):
 		c["resuelto"] = final
@@ -360,9 +401,25 @@ func _cerrar_caso(c: Dictionary, final: String, decision: String, factor: float)
 		Estado.misiones_hechas[c["id"]] = final
 	Estado.registrar_decision(str(c["id"]), decision, final == "ok")
 	Estado.ganar(cred, xp)
+	if final == "fallo" and not bool(c["sospechoso"]):
+		Estado.stat_sumar("falsa_alarma")
+	Estado.registrar_resultado(final == "ok", final == "incidente")
+	Estado.avanzar_hora(25 if c.has("plantilla") else 50)
+	if Estado.modo == "infinito":
+		if final == "ok":
+			Estado.sumar_puntos_infinito(int(c["credito"]))
+		else:
+			Estado.perder_vida()
+	Audio.sfx("acierto" if final == "ok" else "error")
+
+	var texto_premio := "+%d créditos, +%d XP" % [cred, xp]
+	if mult > 1.0:
+		texto_premio += "  (racha ×%.2f)" % mult
+	_premios[str(c["id"])] = texto_premio
 	Estado.guardar()   # autoguardado tras completar un trabajo
-	_premios[str(c["id"])] = "+%d créditos, +%d XP" % [cred, xp]
 	caso_resuelto.emit(str(c["id"]))
+	if Estado.modo == "infinito":
+		_asegurar_caso_pendiente(false)
 	_refrescar_lista()
 	_mostrar_caso()
 
@@ -383,7 +440,7 @@ func _texto_resultado(c: Dictionary, est: String) -> String:
 func _pedir_encargo() -> void:
 	if not _quedan_encargos():
 		return
-	var nuevo: Dictionary = Encargos.generar(Estado.turno)
+	var nuevo: Dictionary = Encargos.generar(Estado.turno, _dificultad())
 	_extras.append(nuevo)
 	_actual = nuevo
 	_refrescar_lista()

@@ -9,16 +9,17 @@ const DOMINIOS_FALSOS := ["empresa-1ocal.com", "empresa.local.co", "empresa-corp
 const SERVICIOS := ["Correo", "Intranet", "Nube", "VPN"]
 
 
-static func generar(turno: int) -> Dictionary:
+static func generar(turno: int, dificultad: int = 0) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	var plantilla: int = rng.randi_range(0, 3)
+	# Con dificultad 1 o más entran los casos sutiles (plantillas 4 a 7).
+	var plantilla: int = rng.randi_range(0, 3 if dificultad < 1 else 7)
 	var nombre: String = NOMBRES[rng.randi_range(0, NOMBRES.size() - 1)]
 	var dia: String = DIAS[rng.randi_range(0, DIAS.size() - 1)]
 	var monto: String = MONTOS[rng.randi_range(0, MONTOS.size() - 1)]
 	var falso: String = DOMINIOS_FALSOS[rng.randi_range(0, DOMINIOS_FALSOS.size() - 1)]
 	var servicio: String = SERVICIOS[rng.randi_range(0, SERVICIOS.size() - 1)]
-	var usuario := nombre.split(" ")[0].to_lower().replace("í", "i").replace("é", "e")
+	var usuario: String = nombre.split(" ")[0].to_lower().replace("í", "i").replace("é", "e")
 	var uid := "%d_%d" % [turno, rng.randi()]
 
 	match plantilla:
@@ -53,6 +54,46 @@ static func generar(turno: int) -> Dictionary:
 				 {"zona": "cuerpo", "texto": "Amenaza con cerrar el acceso para apurarte."}],
 				"Soporte TI: «Nosotros no pedimos verificar cuentas por correo.»",
 				"Enlaces que parecen internos pero llevan fuera sirven para robar contraseñas. Se verifica con Soporte TI, no con el enlace.")
+		4:
+			return _caso("enc_portal_real", uid, "Compras", "compras@empresa.local",
+				"Tu pedido fue aprobado",
+				"Tu pedido de %s unidades fue aprobado. Puedes ver el estado en la intranet cuando quieras." % monto,
+				{"texto": "https://intranet.empresa.local/pedidos", "destino": "https://intranet.empresa.local/pedidos"},
+				"", false, "", 30, 20,
+				[{"zona": "remitente", "texto": "Dirección interna correcta del área de Compras."},
+				 {"zona": "enlace", "texto": "El texto del enlace y su destino real son el mismo, y es la intranet."},
+				 {"zona": "cuerpo", "texto": "Informa algo que tú pediste, sin urgencia ni amenazas."}],
+				"Compras confirma: «Sí, aprobamos ese pedido hoy.»",
+				"Legítimo aunque traiga enlace: el destino real coincide con el texto y es un sitio interno. Un enlace no es sospechoso por sí solo.")
+		5:
+			return _caso("enc_cuenta_cambiada", uid, nombre, usuario + "@empresa.locai",
+				"Re: Pago a proveedor del %s" % dia,
+				"Hola, por favor haz el pago de $%s a la nueva cuenta bancaria que te paso por teléfono. La anterior tuvo un problema." % monto,
+				{}, "", true, "", 55, 35,
+				[{"zona": "remitente", "texto": "El dominio termina en .locai (con i), no en .local. Es casi idéntico."},
+				 {"zona": "cuerpo", "texto": "Pide cambiar la cuenta de pago y no da forma de comprobarlo."}],
+				"%s: «Yo no pedí cambiar ninguna cuenta.»" % nombre,
+				"Sin enlaces ni adjuntos, solo una letra cambiada en el dominio. Los cambios de cuenta se confirman siempre por otro canal.")
+		6:
+			return _caso("enc_codigo_sms", uid, nombre, usuario + ".personal@mail-rapido.net",
+				"¿Me pasas un código?",
+				"Hola, te llegó por error un código de 6 dígitos a tu celular. ¿Me lo pasas rápido? Lo necesito para entrar a mi cuenta.",
+				{}, "", true, "", 50, 30,
+				[{"zona": "remitente", "texto": "Escribe desde un correo personal gratuito, no desde el de la empresa."},
+				 {"zona": "cuerpo", "texto": "Pide un código de verificación: sirve para entrar a TU cuenta, nunca se comparte."}],
+				"%s: «No te pedí ningún código.»" % nombre,
+				"Los códigos de verificación nunca se comparten, ni con compañeros. Quien los pide quiere entrar en tu cuenta.")
+		7:
+			return _caso("enc_reset_real", uid, "Soporte TI", "soporte@empresa.local",
+				"Restablecer contraseña (la pediste tú)",
+				"Pediste restablecer tu contraseña desde el portal hace un momento. Si fuiste tú, usa el enlace. Si no, ignora este correo.",
+				{"texto": "https://intranet.empresa.local/reset", "destino": "https://intranet.empresa.local/reset"},
+				"", false, "", 30, 20,
+				[{"zona": "remitente", "texto": "Dirección interna de Soporte TI."},
+				 {"zona": "enlace", "texto": "El destino real es la intranet y coincide con el texto."},
+				 {"zona": "cuerpo", "texto": "Responde a algo que hiciste hace un momento y no mete prisa."}],
+				"Soporte TI: «Sí, es el mensaje automático del portal.»",
+				"Legítimo: tú lo iniciaste, viene del dominio correcto y el enlace lleva a la intranet.")
 		_:
 			return _caso("enc_solicitud_real", uid, nombre, usuario + "@empresa.local",
 				"¿Puedes revisar este documento?",

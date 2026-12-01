@@ -115,6 +115,9 @@ func _comprar_mejora(id: String, precio: int) -> void:
 		return
 	if Estado.gastar(precio):
 		Estado.mejoras[id] = true
+		Estado.stat_sumar("compras")
+		Audio.sfx("compra")
+		Estado.evaluar_logros()
 		Estado.guardar()   # autoguardado tras comprar
 		_refrescar()
 		_lbl_aviso.text = ""
@@ -126,6 +129,9 @@ func _comprar_fondo(id: String, precio: int) -> void:
 	if Estado.gastar(precio):
 		Estado.mejoras["fondo_" + id] = true
 		Estado.fondo_activo = id
+		Estado.stat_sumar("compras")
+		Audio.sfx("compra")
+		Estado.evaluar_logros()
 		Estado.guardar()
 		fondo_cambiado.emit()
 		_refrescar()
