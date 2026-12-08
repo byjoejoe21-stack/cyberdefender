@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://dnoht5lscfai4"]
+
+[ext_resource type="Script" uid="uid://df5gucq11byj5" path="res://opciones_menu.gd" id="1_0fbet"]
+
+[node name="MenuPrincipal" type="Control" unique_id=1952730065]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Fondo" type="ColorRect" parent="." unique_id=310037010]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(2.2260473e-07, 0, 0.20205739, 1)
+
+[node name="Titulo" type="Label" parent="." unique_id=1915448843]
+layout_mode = 0
+offset_left = 4.0
+offset_top = -1.0
+offset_right = 1160.0
+offset_bottom = 57.0
+theme_override_font_sizes/font_size = 36
+text = "CYBERDEFENDER
+"
+horizontal_alignment = 1
+
+[node name="Centrador" type="CenterContainer" parent="." unique_id=1156984559]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 2.0
+offset_bottom = 2.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="OpcionesMenu" type="VBoxContainer" parent="Centrador" unique_id=2134991349]
+custom_minimum_size = Vector2(350, 0)
+layout_mode = 2
+theme_override_constants/separation = 23
+script = ExtResource("1_0fbet")
+
+[node name="NuevaPartida" type="Button" parent="Centrador/OpcionesMenu" unique_id=610576565]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Nueva partida"
+
+[node name="CargarPantalla" type="Button" parent="Centrador/OpcionesMenu" unique_id=936329870]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Cargar partida"
+
+[node name="Continuar" type="Button" parent="Centrador/OpcionesMenu" unique_id=2000789604]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Continuar"
+
+[node name="Opciones" type="Button" parent="Centrador/OpcionesMenu" unique_id=1172899884]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Opciones"
+
+[node name="Salir" type="Button" parent="Centrador/OpcionesMenu" unique_id=1800421606]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Salir"

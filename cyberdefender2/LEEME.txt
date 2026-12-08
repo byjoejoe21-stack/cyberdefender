@@ -1,0 +1,52 @@
+CYBERDEFENDER - versión 2 (más llamativa y enganchadora)
+=========================================================
+
+CÓMO INSTALARLO
+1. Cierra Godot.
+2. Descomprime el .zip y copia TODO dentro de la carpeta de tu proyecto (donde está project.godot),
+   incluidas las carpetas audio/ e iconos/. Acepta reemplazar los archivos existentes.
+3. Abre el proyecto. La primera vez Godot importa los sonidos y los SVG (tarda unos segundos).
+4. Pulsa F5.
+
+IMPORTANTE: si ya tenías una partida de la versión 1, se carga sin problema (el guardado es compatible).
+Si algo falla, copia el primer error en rojo de la pestaña Salida, con archivo y línea.
+
+QUÉ HAY DE NUEVO
+- GLITCH, el atacante: un medidor en la barra de tareas sube con tus errores (+12), con abrir algo
+  peligroso (+20), con caer en popups trampa (+10) y con el tiempo (despacio). Baja con cada acierto (-6).
+  Con poco acceso todo está tranquilo; con mucho aparecen interferencias, su cara se asoma y la música
+  cambia a una pista tensa. Si llega a 100 % toma el control: incidente especial que debes contener.
+- RACHA: aciertos seguidos multiplican tus créditos y XP (hasta x2). Un error la rompe.
+- LOGROS: 14, con avisos emergentes y premio en créditos (icono Logros).
+- CHAT: compañeros y Glitch te escriben solos según tu progreso y cuenta una historia (icono Mensajes).
+- POPUPS TRAMPA: ventanas falsas aparecen al azar. El botón grande es el cebo; la ✕ pequeña es lo seguro.
+  Algunos avisos son legítimos (Soporte TI), así que no todo se cierra.
+- GUARDIA NOCTURNA (modo infinito): al cerrar el turno 3, correos sin fin, 3 vidas, puntos con racha
+  y récord guardado. Los casos se vuelven más sutiles (dominios casi iguales, enlaces legítimos, códigos).
+- 4 casos nuevos de encargos, hora del turno que avanza (08:00...), rangos (Novato a Leyenda).
+- Música original en tres estados (menú, oficina, tensión) y 12 efectos de sonido.
+- Menú animado con lluvia de código, escudo y Glitch asomándose.
+- Ventanas con barra de título degradada, iconos y animación al abrir.
+- Opciones: volumen general y de música por separado.
+
+PRUEBA RÁPIDA
+1. Menú: debe sonar música y verse la lluvia de código. Nueva partida.
+2. Resuelve correos con aciertos seguidos y mira la racha (🔥) y el medidor de Glitch bajar.
+3. Equivócate a propósito varias veces: el medidor sube, la música cambia a tensa y aparecen interferencias.
+4. Espera un popup (40 a 85 s): ciérralo con la ✕ y recibes créditos; si pulsas el botón grande, pierdes la racha.
+5. Cierra los 3 turnos y empieza la Guardia nocturna desde la ventana Turno.
+6. Opciones: desactiva sobresaltos y sin temporizador para comprobar la versión suave.
+
+ACCESIBILIDAD (se mantiene)
+Sobresaltos desactivables (queda un efecto muy suave y la información siempre en texto),
+incidentes sin temporizador (sin deriva de Glitch ni cuenta atrás), volumen independiente.
+
+PUEDES AJUSTAR FÁCILMENTE
+- Cuánto sube/baja Glitch: estado.gd (funciones registrar_resultado y sumar_glitch).
+- Mensajes del chat: historia.gd. Logros: logros.gd. Casos: contenido.gd y encargos.gd.
+- Cada cuánto salen popups: escritorio.gd (_programar_popup).
+- Para cambiar la música, reemplaza los .wav de la carpeta audio/ con el mismo nombre.
+
+SIN PROBAR EN GODOT
+Este código se revisó con un analizador propio (nombres duplicados, miembros inexistentes, rutas,
+tipos), pero no se ejecutó en Godot. Si ves un error, mándamelo y lo corrijo.
